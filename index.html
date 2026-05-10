@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+    <!-- Meta Pixel + CAPI PageView -->
+    <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2093229498198267');
+    var _pvId = 'pv_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    fbq('track', 'PageView', {}, {eventID: _pvId});
+    (function(){
+      function gc(n){var m=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return m?m.pop():null;}
+      function gfbc(){var c=gc('_fbc');if(c)return c;var f=new URLSearchParams(location.search).get('fbclid');return f?'fb.1.'+Math.floor(Date.now()/1000)+'.'+f:null;}
+      try{fetch('https://scaleops-zeta.vercel.app/api/capi/pageview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offer_id:'3d4f6dfd-7a04-4b2d-beda-78849bc7842f',event_id:_pvId,fbc:gfbc(),fbp:gc('_fbp'),client_user_agent:navigator.userAgent,page_url:location.href}),keepalive:true});}catch(e){}
+    })();
+    </script>
+
+
+    <!-- UTM Storage -->
+    <script>
+    (function() {
+      var stored = {};
+      try { stored = JSON.parse(sessionStorage.getItem('utmify') || localStorage.getItem('utmify') || '{}'); } catch(e) {}
+      var search = new URLSearchParams(location.search);
+      var updated = false;
+      ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(p) {
+        var val = search.get(p);
+        if (val) { stored[p] = val; updated = true; }
+      });
+      var fbclid = search.get('fbclid');
+      if (fbclid) {
+        stored['fbclid'] = fbclid;
+        stored['fbc'] = 'fb.1.' + Date.now() + '.' + fbclid;
+        // Embute fbclid no utm_content (formato UTMify) para extração pelo ScaleOps
+        var uc = stored['utm_content'] || '';
+        stored['utm_content'] = uc + '::' + fbclid + '::';
+        updated = true;
+      }
+      function getCookie(name) {
+        var m = document.cookie.match('(^|;)\s*' + name + '\s*=\s*([^;]+)');
+        return m ? m.pop() : null;
+      }
+      if (!stored['fbc']) {
+        var cookieFbc = getCookie('_fbc');
+        if (cookieFbc) { stored['fbc'] = cookieFbc; updated = true; }
+      }
+      var cookieFbp = getCookie('_fbp');
+      if (cookieFbp && !stored['fbp']) { stored['fbp'] = cookieFbp; updated = true; }
+      if (updated) {
+        try {
+          sessionStorage.setItem('utmify', JSON.stringify(stored));
+          localStorage.setItem('utmify', JSON.stringify(stored));
+        } catch(e) {}
+      }
+    })();
+    </script>
+  </head>
+  <body>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2093229498198267&ev=PageView&noscript=1"/></noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- FBC + FBP + UTM Injection (Camelfy) -->
+    <script>
+    (function() {
+      function getCookie(name) {
+        var m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return m ? m.pop() : null;
+      }
+      document.addEventListener('click', function(e) {
+        var a = e.target.closest('a[href*="camelfy.com.br"]');
+        if (!a) return;
+        var url = new URL(a.href);
+        var stored = {};
+        try { stored = JSON.parse(sessionStorage.getItem('utmify') || localStorage.getItem('utmify') || '{}'); } catch(_) {}
+        var fbp = stored['fbp'] || getCookie('_fbp');
+        if (fbp) url.searchParams.set('fbp', fbp);
+        if (stored['fbc']) url.searchParams.set('fbc', stored['fbc']);
+        ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(p) {
+          if (stored[p]) url.searchParams.set(p, stored[p]);
+        });
+        a.href = url.toString();
+      }, true);
+    })();
+    </script>
+
+
+
+    <!-- InitiateCheckout CAPI (Camelfy) -->
+    <script>
+    (function() {
+      var OFFER_ID = '3d4f6dfd-7a04-4b2d-beda-78849bc7842f';
+      function getCookie(name) {
+        var m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return m ? m.pop() : null;
+      }
+      function getFbc() {
+        var fbc = getCookie('_fbc');
+        if (fbc) return fbc;
+        var fbclid = new URLSearchParams(location.search).get('fbclid');
+        if (fbclid) return 'fb.1.' + Math.floor(Date.now() / 1000) + '.' + fbclid;
+        return null;
+      }
+      document.addEventListener('click', function(e) {
+        var a = e.target.closest('a[href*="camelfy.com.br"]');
+        if (!a) return;
+        var eventId = 'ic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        var payload = JSON.stringify({
+          offer_id: OFFER_ID,
+          event_id: eventId,
+          fbc: getFbc(),
+          fbp: getCookie('_fbp'),
+          client_user_agent: navigator.userAgent
+        });
+        try {
+          fetch('https://scaleops-zeta.vercel.app/api/capi/initiate-checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+            keepalive: true
+          });
+        } catch(err) {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(
+              'https://scaleops-zeta.vercel.app/api/capi/initiate-checkout',
+              new Blob([payload], { type: 'application/json' })
+            );
+          }
+        }
+      }, true);
+    })();
+    </script>
+  </body>
+</html>
+
